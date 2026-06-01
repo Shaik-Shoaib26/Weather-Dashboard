@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard – Live Weather Information</title>
+    <meta name="description" content="A professional weather dashboard that fetches live weather data from WeatherAPI.com and displays temperature, humidity, wind speed, and weather conditions.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-wrapper">
+        
+        <!-- Main Container -->
+        <div class="container">
+            
+            <!-- Header -->
+            <header class="app-header">
+                <div class="logo">
+                    <i class="fas fa-cloud-sun logo-icon"></i>
+                    <h1>Weather Dashboard</h1>
+                </div>
+                <p class="tagline">Real-time weather information at your fingertips</p>
+            </header>
+
+            <!-- Search Section -->
+            <div class="search-section">
+                <div class="search-box">
+                    <div class="search-input-wrapper">
+                        <i class="fas fa-search search-icon"></i>
+                        <input 
+                            type="text" 
+                            id="cityInput" 
+                            placeholder="Enter city name..." 
+                            autocomplete="off"
+                            class="search-input"
+                            aria-label="City name"
+                        >
+                        <button class="clear-btn hidden" id="clearBtn" aria-label="Clear search">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <button id="searchBtn" class="search-button">
+                        <span class="btn-text">Search</span>
+                        <span class="btn-loader hidden" id="btnLoader">
+                            <span class="spinner-small"></span>
+                        </span>
+                    </button>
+                </div>
+                <div class="recent-searches hidden" id="recentSearches">
+                    <span class="recent-label"><i class="fas fa-history"></i> Recent:</span>
+                    <div class="recent-cities" id="recentCities"></div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loading" class="loading hidden">
+                <div class="loading-content">
+                    <div class="spinner"></div>
+                    <p class="loading-text" id="loadingText">Fetching weather data...</p>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorMessage" class="error-message hidden">
+                <div class="error-content">
+                    <i class="fas fa-exclamation-triangle error-icon"></i>
+                    <div class="error-text">
+                        <strong>Oops!</strong>
+                        <p id="errorText"></p>
+                    </div>
+                    <button class="error-retry hidden" id="retryBtn">
+                        <i class="fas fa-redo"></i> Retry
+                    </button>
+                </div>
+            </div>
+
+            <!-- Welcome State -->
+            <div id="welcomeState" class="welcome-state">
+                <div class="welcome-card">
+                    <div class="welcome-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <i class="fas fa-cloud"></i>
+                    </div>
+                    <h2>Welcome to Weather Dashboard</h2>
+                    <p>Search for any city to get current weather conditions</p>
+                    <div class="example-cities">
+                        <button class="example-city" data-city="London">London</button>
+                        <button class="example-city" data-city="New York">New York</button>
+                        <button class="example-city" data-city="Tokyo">Tokyo</button>
+                        <button class="example-city" data-city="Sydney">Sydney</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Card -->
+            <div id="weatherCard" class="weather-card hidden">
+                
+                <!-- Main Weather Display -->
+                <div class="weather-main">
+                    <div class="location-header">
+                        <div class="location-info">
+                            <h2 class="city-name" id="cityName"></h2>
+                            <p class="country" id="country"></p>
+                            <p class="last-updated">
+                                <i class="far fa-clock"></i>
+                                <span id="lastUpdated"></span>
+                            </p>
+                        </div>
+                        <div class="weather-icon-wrapper">
+                            <img id="weatherIcon" src="" alt="Weather condition" class="weather-icon">
+                        </div>
+                    </div>
+
+                    <div class="temperature-display">
+                        <span class="temp-value" id="temperature"></span>
+                        <div class="condition-info">
+                            <span class="weather-condition" id="condition"></span>
+                            <span class="feels-like" id="feelsLike"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weather Details Grid -->
+                <div class="weather-details">
+                    <div class="detail-card">
+                        <div class="detail-icon humidity-icon">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <div class="detail-info">
+                            <span class="detail-label">Humidity</span>
+                            <span class="detail-value" id="humidity"></span>
+                        </div>
+                        <div class="detail-bar">
+                            <div class="bar-fill" id="humidityBar"></div>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-icon wind-icon">
+                            <i class="fas fa-wind"></i>
+                        </div>
+                        <div class="detail-info">
+                            <span class="detail-label">Wind Speed</span>
+                            <span class="detail-value" id="windSpeed"></span>
+                        </div>
+                        <div class="detail-bar">
+                            <div class="bar-fill" id="windBar"></div>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-icon pressure-icon">
+                            <i class="fas fa-compress-arrows-alt"></i>
+                        </div>
+                        <div class="detail-info">
+                            <span class="detail-label">Pressure</span>
+                            <span class="detail-value" id="pressure"></span>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-icon visibility-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="detail-info">
+                            <span class="detail-label">Visibility</span>
+                            <span class="detail-value" id="visibility"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Info -->
+                <div class="weather-extra">
+                    <div class="extra-item">
+                        <i class="fas fa-temperature-high"></i>
+                        <span>UV Index: <strong id="uvIndex">--</strong></span>
+                    </div>
+                </div>
+            </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
